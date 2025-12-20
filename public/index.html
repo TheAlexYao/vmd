@@ -71,8 +71,8 @@
 
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d4d0c8; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #b8b4ac; }
+    ::-webkit-scrollbar-thumb { background: var(--color-subtle); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
 
     /* Prism.js theme overrides to match dark code blocks */
     code[class*="language-"],
@@ -151,7 +151,7 @@
             </svg>
           </button>
 
-          <div id="project-dropdown" class="dropdown-menu absolute top-full left-0 mt-2 w-72 bg-white rounded-lg shadow-xl border border-subtle overflow-hidden">
+          <div id="project-dropdown" class="dropdown-menu absolute top-full left-0 mt-2 w-72 bg-warm rounded-lg shadow-xl border border-subtle overflow-hidden">
             <div class="p-3 border-b border-subtle">
               <p class="font-sans text-[10px] font-semibold uppercase tracking-wider text-muted">Switch Project</p>
             </div>
@@ -159,7 +159,7 @@
               <!-- Projects render here -->
             </div>
             <div class="p-2 border-t border-subtle bg-warm/50">
-              <button onclick="showProjectsPage(); closeProjectDropdown();" class="w-full text-left px-3 py-2 text-sm font-sans text-muted hover:text-ink hover:bg-white rounded transition-colors">
+              <button onclick="showProjectsPage(); closeProjectDropdown();" class="w-full text-left px-3 py-2 text-sm font-sans text-muted hover:text-ink hover:bg-paper rounded transition-colors">
                 View all projects →
               </button>
             </div>
@@ -180,7 +180,7 @@
             </svg>
           </button>
 
-          <div id="theme-dropdown" class="dropdown-menu absolute top-full right-0 mt-2 w-40 bg-white rounded-lg shadow-xl border border-subtle overflow-hidden">
+          <div id="theme-dropdown" class="dropdown-menu absolute top-full right-0 mt-2 w-40 bg-warm rounded-lg shadow-xl border border-subtle overflow-hidden">
             <div class="p-2 border-b border-subtle">
               <p class="font-sans text-[10px] font-semibold uppercase tracking-wider text-muted">Theme</p>
             </div>
@@ -451,7 +451,7 @@
 
         return `
           <button onclick="switchProject('${project.id}')"
-                  class="project-card text-left p-6 bg-white rounded-xl border ${isActive ? 'border-accent' : 'border-subtle'} hover:border-accent/50">
+                  class="project-card text-left p-6 bg-warm rounded-xl border ${isActive ? 'border-accent' : 'border-subtle'} hover:border-accent/50">
             <div class="flex items-start justify-between mb-4">
               <div class="w-10 h-10 rounded-lg bg-warm flex items-center justify-center">
                 <span class="text-lg">${getProjectEmoji(project.name)}</span>
@@ -779,8 +779,8 @@
         ${relatedHtml}
         <style>
           .article-content {
-            font-family: 'Newsreader', Georgia, serif;
-            color: #1a1a1a;
+            font-family: var(--font-serif);
+            color: var(--color-ink);
             line-height: 1.7;
           }
 
@@ -790,7 +790,7 @@
             line-height: 1.1;
             letter-spacing: -0.02em;
             margin-bottom: 1.5rem;
-            color: #1a1a1a;
+            color: var(--color-ink);
           }
 
           .article-content h2 {
@@ -799,8 +799,8 @@
             margin-top: 4rem;
             margin-bottom: 1.5rem;
             padding-top: 2rem;
-            border-top: 1px solid #e8e4de;
-            color: #1a1a1a;
+            border-top: 1px solid var(--color-subtle);
+            color: var(--color-ink);
           }
 
           .article-content h2:first-of-type {
@@ -812,22 +812,22 @@
             font-weight: 600;
             margin-top: 2.5rem;
             margin-bottom: 1rem;
-            color: #1a1a1a;
+            color: var(--color-ink);
           }
 
           .article-content p {
             font-size: 1.125rem;
             margin-bottom: 1.5rem;
-            color: #2a2a2a;
+            color: var(--color-ink);
           }
 
           .article-content h1 + p {
             font-size: 1.375rem;
-            color: #4a4a4a;
+            color: var(--color-muted);
             line-height: 1.6;
             margin-bottom: 2.5rem;
             padding-bottom: 2rem;
-            border-bottom: 1px solid #e8e4de;
+            border-bottom: 1px solid var(--color-subtle);
           }
 
           .article-content ul, .article-content ol {
@@ -838,16 +838,16 @@
           .article-content li {
             font-size: 1.125rem;
             margin-bottom: 0.5rem;
-            color: #2a2a2a;
+            color: var(--color-ink);
           }
 
           .article-content li::marker {
-            color: #c54b2a;
+            color: var(--color-accent);
           }
 
           .article-content strong {
             font-weight: 600;
-            color: #1a1a1a;
+            color: var(--color-ink);
           }
 
           .article-content em {
@@ -855,7 +855,7 @@
           }
 
           .article-content a {
-            color: #c54b2a;
+            color: var(--color-accent);
             text-decoration: underline;
             text-underline-offset: 2px;
           }
@@ -867,10 +867,10 @@
           .article-content blockquote {
             margin: 3rem 0;
             padding: 0 0 0 2rem;
-            border-left: 3px solid #c54b2a;
+            border-left: 3px solid var(--color-accent);
             font-size: 1.375rem;
             font-style: italic;
-            color: #4a4a4a;
+            color: var(--color-muted);
           }
 
           .article-content blockquote p {
@@ -882,14 +882,14 @@
           .article-content code {
             font-family: 'SF Mono', Monaco, monospace;
             font-size: 0.875em;
-            background: #f0ede8;
+            background: var(--color-warm);
             padding: 0.15em 0.4em;
             border-radius: 3px;
           }
 
           .article-content pre {
-            background: #1a1a1a;
-            color: #f0ede8;
+            background: var(--color-code-bg);
+            color: var(--color-code-text);
             padding: 1.5rem;
             border-radius: 6px;
             overflow-x: auto;
@@ -916,8 +916,8 @@
             text-align: left;
             font-weight: 600;
             padding: 0.75rem 1rem;
-            border-bottom: 2px solid #1a1a1a;
-            font-family: 'Inter', sans-serif;
+            border-bottom: 2px solid var(--color-ink);
+            font-family: var(--font-sans);
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
@@ -925,7 +925,7 @@
 
           .article-content td {
             padding: 0.75rem 1rem;
-            border-bottom: 1px solid #e8e4de;
+            border-bottom: 1px solid var(--color-subtle);
             vertical-align: top;
           }
 
@@ -934,12 +934,12 @@
             margin: 4rem auto;
             width: 100px;
             height: 1px;
-            background: #d4d0c8;
+            background: var(--color-subtle);
           }
 
           .article-content input[type="checkbox"] {
             margin-right: 0.5rem;
-            accent-color: #c54b2a;
+            accent-color: var(--color-accent);
           }
 
           .article-content img {
