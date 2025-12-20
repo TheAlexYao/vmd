@@ -1,37 +1,17 @@
 /*
- * VMD Default Theme - Midnight
- * A clean, dark theme with purple accents
+ * VMD Theme - Default (Paper)
+ * A warm, magazine-style light theme
  */
 
 :root {
-  /* Fonts */
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'SF Mono', 'Fira Code', Monaco, 'Cascadia Code', monospace;
-
-  /* Colors - Background */
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #0d0d0d;
-  --bg-sidebar: #0f0f0f;
-  --bg-hover: #161616;
-  --bg-active: #1a1a1a;
-  --bg-code: #141414;
-  --bg-code-block: #0d0d0d;
-
-  /* Colors - Text */
-  --text-primary: #e4e4e7;
-  --text-secondary: #a1a1aa;
-  --text-muted: #52525b;
-  --text-heading: #fafafa;
-  --text-code: #f472b6;
-
-  /* Colors - Accent */
-  --accent-color: #8b5cf6;
-  --accent-hover: #a78bfa;
-
-  /* Colors - Border */
-  --border-color: #27272a;
+  --color-paper: #faf8f4;
+  --color-ink: #1a1a1a;
+  --color-muted: #6b6b6b;
+  --color-accent: #c54b2a;
+  --color-subtle: #e8e4de;
+  --color-warm: #f5f0e8;
+  --color-code-bg: #1a1a1a;
+  --color-code-text: #f0ede8;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
-
-/* Import Inter font */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

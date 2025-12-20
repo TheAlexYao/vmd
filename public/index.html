@@ -20,21 +20,37 @@
   <!-- Mermaid.js for diagrams -->
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 
+  <style>
+    /* Base theme variables - overridden by theme files */
+    :root {
+      --color-paper: #faf8f4;
+      --color-ink: #1a1a1a;
+      --color-muted: #6b6b6b;
+      --color-accent: #c54b2a;
+      --color-subtle: #e8e4de;
+      --color-warm: #f5f0e8;
+      --color-code-bg: #1a1a1a;
+      --color-code-text: #f0ede8;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+  </style>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            paper: '#faf8f4',
-            ink: '#1a1a1a',
-            muted: '#6b6b6b',
-            accent: '#c54b2a',
-            subtle: '#e8e4de',
-            warm: '#f5f0e8',
+            paper: 'var(--color-paper)',
+            ink: 'var(--color-ink)',
+            muted: 'var(--color-muted)',
+            accent: 'var(--color-accent)',
+            subtle: 'var(--color-subtle)',
+            warm: 'var(--color-warm)',
           },
           fontFamily: {
-            serif: ['Newsreader', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['var(--font-serif)'],
+            sans: ['var(--font-sans)'],
           },
         },
       },
@@ -45,13 +61,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { font-size: 18px; }
     body {
-      font-family: 'Newsreader', Georgia, serif;
-      background: #faf8f4;
-      color: #1a1a1a;
+      font-family: var(--font-serif);
+      background: var(--color-paper);
+      color: var(--color-ink);
       -webkit-font-smoothing: antialiased;
     }
 
-    ::selection { background: #c54b2a; color: white; }
+    ::selection { background: var(--color-accent); color: white; }
 
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -61,8 +77,8 @@
     /* Prism.js theme overrides to match dark code blocks */
     code[class*="language-"],
     pre[class*="language-"] {
-      background: #1a1a1a !important;
-      color: #f0ede8 !important;
+      background: var(--color-code-bg) !important;
+      color: var(--color-code-text) !important;
       text-shadow: none;
     }
 
