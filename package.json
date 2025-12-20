@@ -1,0 +1,35 @@
+{
+  "name": "vmd",
+  "version": "1.0.0",
+  "description": "Visual Markdown - Beautiful, magazine-style Markdown viewer for AI-assisted development",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "vmd": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js --open"
+  },
+  "keywords": [
+    "markdown",
+    "viewer",
+    "visual",
+    "documentation",
+    "live-reload",
+    "mermaid",
+    "syntax-highlighting",
+    "magazine",
+    "claude",
+    "ai-development"
+  ],
+  "author": "Alex Yao",
+  "license": "MIT",
+  "dependencies": {
+    "chokidar": "^3.5.3",
+    "express": "^4.18.2",
+    "marked": "^11.1.1",
+    "open": "^10.1.0",
+    "ws": "^8.16.0"
+  }
+}

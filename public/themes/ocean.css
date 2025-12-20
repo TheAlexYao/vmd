@@ -1,0 +1,36 @@
+/*
+ * VMD Theme - Ocean
+ * A calming blue-green theme
+ */
+
+:root {
+  /* Fonts */
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', Monaco, monospace;
+
+  /* Colors - Background */
+  --bg-primary: #0c1222;
+  --bg-secondary: #0a101e;
+  --bg-sidebar: #0b1120;
+  --bg-hover: #131d33;
+  --bg-active: #172240;
+  --bg-code: #101828;
+  --bg-code-block: #0a101e;
+
+  /* Colors - Text */
+  --text-primary: #c9d1d9;
+  --text-secondary: #8b949e;
+  --text-muted: #484f58;
+  --text-heading: #f0f6fc;
+  --text-code: #7ee787;
+
+  /* Colors - Accent */
+  --accent-color: #58a6ff;
+  --accent-hover: #79c0ff;
+
+  /* Colors - Border */
+  --border-color: #1e3a5f;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

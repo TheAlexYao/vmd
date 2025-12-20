@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VMD</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Editorial fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Prism.js for syntax highlighting -->
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+  <!-- Mermaid.js for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#faf8f4',
+            ink: '#1a1a1a',
+            muted: '#6b6b6b',
+            accent: '#c54b2a',
+            subtle: '#e8e4de',
+            warm: '#f5f0e8',
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 18px; }
+    body {
+      font-family: 'Newsreader', Georgia, serif;
+      background: #faf8f4;
+      color: #1a1a1a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: #c54b2a; color: white; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d4d0c8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b8b4ac; }
+
+    /* Prism.js theme overrides to match dark code blocks */
+    code[class*="language-"],
+    pre[class*="language-"] {
+      background: #1a1a1a !important;
+      color: #f0ede8 !important;
+      text-shadow: none;
+    }
+
+    pre[class*="language-"] {
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      overflow-x: auto;
+    }
+
+    /* Project card hover effect */
+    .project-card {
+      transition: all 0.2s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    /* Dropdown animation */
+    .dropdown-menu {
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+    .dropdown-menu.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Mermaid diagram styling */
+    .mermaid-diagram {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .mermaid-diagram svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .mermaid-diagram .node rect,
+    .mermaid-diagram .node circle,
+    .mermaid-diagram .node polygon {
+      stroke-width: 2px;
+    }
+    .mermaid-diagram .edgeLabel {
+      background-color: #faf8f4;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Masthead with project dropdown -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-subtle">
+    <div class="max-w-screen-xl mx-auto px-8 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <button onclick="showProjectsPage()" class="font-sans text-sm font-semibold tracking-wide uppercase text-ink hover:text-accent transition-colors">
+          VMD
+        </button>
+        <span class="w-px h-4 bg-subtle"></span>
+
+        <!-- Project dropdown -->
+        <div class="relative">
+          <button id="project-dropdown-btn" onclick="toggleProjectDropdown()" class="flex items-center gap-2 font-sans text-sm text-muted hover:text-ink transition-colors">
+            <span id="project-name">Visual Markdown</span>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <div id="project-dropdown" class="dropdown-menu absolute top-full left-0 mt-2 w-72 bg-white rounded-lg shadow-xl border border-subtle overflow-hidden">
+            <div class="p-3 border-b border-subtle">
+              <p class="font-sans text-[10px] font-semibold uppercase tracking-wider text-muted">Switch Project</p>
+            </div>
+            <div id="project-dropdown-list" class="max-h-64 overflow-y-auto">
+              <!-- Projects render here -->
+            </div>
+            <div class="p-2 border-t border-subtle bg-warm/50">
+              <button onclick="showProjectsPage(); closeProjectDropdown();" class="w-full text-left px-3 py-2 text-sm font-sans text-muted hover:text-ink hover:bg-white rounded transition-colors">
+                View all projects →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button id="open-editor-btn" onclick="openInEditor()" class="hidden items-center gap-1.5 text-xs text-muted font-sans hover:text-ink transition-colors" title="Open in editor">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          Edit
+        </button>
+        <button onclick="showKeyboardHelp()" class="text-xs text-muted font-sans hover:text-ink transition-colors" title="Keyboard shortcuts">
+          <kbd class="bg-warm px-1.5 py-0.5 rounded text-[10px]">?</kbd>
+        </button>
+        <span id="live-indicator" class="flex items-center gap-2 text-xs text-muted font-sans">
+          <span class="w-1.5 h-1.5 bg-accent rounded-full animate-pulse"></span>
+          Live
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Projects Page -->
+  <div id="projects-view" class="hidden pt-14">
+    <div class="max-w-5xl mx-auto px-8 py-16">
+      <div class="mb-12">
+        <h1 class="text-5xl font-medium mb-4">Your Projects</h1>
+        <p class="text-xl text-muted">Select a project to view its documentation</p>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Project cards render here -->
+      </div>
+
+      <div class="mt-12 p-8 border-2 border-dashed border-subtle rounded-xl text-center">
+        <p class="text-muted mb-4">Add a new project by running:</p>
+        <code class="bg-ink text-paper px-4 py-2 rounded font-mono text-sm">npm start ~/path/to/project</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reader View -->
+  <div id="reader-view" class="flex pt-14">
+    <!-- File list sidebar -->
+    <aside class="w-56 min-w-56 h-[calc(100vh-3.5rem)] sticky top-14 border-r border-subtle overflow-y-auto">
+      <nav id="file-list" class="p-6">
+        <p class="font-sans text-[11px] font-semibold uppercase tracking-wider text-muted mb-4">Contents</p>
+        <!-- Files render here -->
+      </nav>
+    </aside>
+
+    <!-- Main reading area -->
+    <main class="flex-1 min-h-[calc(100vh-3.5rem)] relative">
+      <article id="content-area" class="max-w-3xl mx-auto px-8 py-16 pr-72">
+        <div class="text-center py-32">
+          <p class="text-muted text-lg italic">Select an article from the contents</p>
+        </div>
+      </article>
+
+      <!-- In-document TOC (right sidebar) -->
+      <aside id="doc-toc" class="hidden w-56 fixed right-8 top-24 max-h-[calc(100vh-8rem)] overflow-y-auto">
+        <nav class="pl-4 border-l-2 border-subtle">
+          <p class="font-sans text-[10px] font-semibold uppercase tracking-wider text-muted mb-3">On this page</p>
+          <ul id="doc-toc-list" class="space-y-1">
+            <!-- Headings render here -->
+          </ul>
+        </nav>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // State
+    let files = [];
+    let projects = [];
+    let currentProject = null;
+    let currentFile = null;
+    let ws = null;
+    let currentView = 'reader'; // 'reader' or 'projects'
+
+    // DOM elements
+    const fileList = document.getElementById('file-list');
+    const contentArea = document.getElementById('content-area');
+    const projectsView = document.getElementById('projects-view');
+    const readerView = document.getElementById('reader-view');
+    const projectDropdown = document.getElementById('project-dropdown');
+    const liveIndicator = document.getElementById('live-indicator');
+
+    // View switching
+    function showProjectsPage() {
+      currentView = 'projects';
+      projectsView.classList.remove('hidden');
+      readerView.classList.add('hidden');
+      liveIndicator.classList.add('hidden');
+      updateEditorButton();
+      loadProjects();
+    }
+
+    function showReaderView() {
+      currentView = 'reader';
+      readerView.classList.remove('hidden');
+      projectsView.classList.add('hidden');
+      liveIndicator.classList.remove('hidden');
+      updateEditorButton();
+    }
+
+    // Project dropdown
+    function toggleProjectDropdown() {
+      projectDropdown.classList.toggle('open');
+    }
+
+    function closeProjectDropdown() {
+      projectDropdown.classList.remove('open');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#project-dropdown-btn') && !e.target.closest('#project-dropdown')) {
+        closeProjectDropdown();
+      }
+    });
+
+    // Load projects list
+    async function loadProjects() {
+      try {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        projects = data.projects;
+        currentProject = data.current;
+
+        renderProjectsGrid();
+        renderProjectDropdown();
+        updateProjectName();
+      } catch (err) {
+        console.error('Failed to load projects:', err);
+      }
+    }
+
+    function updateProjectName() {
+      if (currentProject) {
+        document.getElementById('project-name').textContent = currentProject.name;
+        document.title = `VMD - ${currentProject.name}`;
+      }
+    }
+
+    function renderProjectsGrid() {
+      const grid = document.getElementById('projects-grid');
+
+      if (projects.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16">
+            <p class="text-muted text-lg">No projects yet</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = projects.map(project => {
+        const isActive = currentProject?.id === project.id;
+        const lastAccessed = new Date(project.lastAccessed).toLocaleDateString('en-US', {
+          month: 'short', day: 'numeric'
+        });
+
+        return `
+          <button onclick="switchProject('${project.id}')"
+                  class="project-card text-left p-6 bg-white rounded-xl border ${isActive ? 'border-accent' : 'border-subtle'} hover:border-accent/50">
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-10 h-10 rounded-lg bg-warm flex items-center justify-center">
+                <span class="text-lg">${getProjectEmoji(project.name)}</span>
+              </div>
+              ${isActive ? '<span class="px-2 py-0.5 bg-accent/10 text-accent text-xs font-sans font-medium rounded">Active</span>' : ''}
+            </div>
+            <h3 class="font-medium text-lg mb-1">${project.name}</h3>
+            <p class="text-sm text-muted font-sans mb-3 truncate" title="${project.path}">${shortenPath(project.path)}</p>
+            <div class="flex items-center gap-4 text-xs text-muted font-sans">
+              <span>${project.fileCount} docs</span>
+              <span>•</span>
+              <span>${lastAccessed}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderProjectDropdown() {
+      const list = document.getElementById('project-dropdown-list');
+
+      list.innerHTML = projects.slice(0, 5).map(project => {
+        const isActive = currentProject?.id === project.id;
+        return `
+          <button onclick="switchProject('${project.id}'); closeProjectDropdown();"
+                  class="w-full text-left px-4 py-3 hover:bg-warm transition-colors flex items-center gap-3 ${isActive ? 'bg-warm' : ''}">
+            <span class="text-base">${getProjectEmoji(project.name)}</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-sans text-sm font-medium truncate">${project.name}</p>
+              <p class="font-sans text-xs text-muted truncate">${project.fileCount} docs</p>
+            </div>
+            ${isActive ? '<span class="w-1.5 h-1.5 bg-accent rounded-full"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Switch to a different project
+    async function switchProject(projectId) {
+      try {
+        const res = await fetch(`/api/projects/${projectId}/activate`, { method: 'POST' });
+        const project = await res.json();
+
+        currentProject = project;
+        currentFile = null;
+        updateProjectName();
+        showReaderView();
+        loadFiles();
+      } catch (err) {
+        console.error('Failed to switch project:', err);
+      }
+    }
+
+    // Helper functions
+    function getProjectEmoji(name) {
+      const lower = name.toLowerCase();
+      if (lower.includes('ios') || lower.includes('swift') || lower.includes('app')) return '📱';
+      if (lower.includes('web') || lower.includes('site')) return '🌐';
+      if (lower.includes('api') || lower.includes('server')) return '⚡';
+      if (lower.includes('doc') || lower.includes('plan')) return '📋';
+      if (lower.includes('design')) return '🎨';
+      return '📁';
+    }
+
+    function shortenPath(path) {
+      const home = '/Users/';
+      if (path.startsWith(home)) {
+        const afterHome = path.slice(home.length);
+        const parts = afterHome.split('/');
+        return `~/${parts.slice(1).join('/')}`;
+      }
+      return path;
+    }
+
+    // Load current project info
+    async function loadCurrentProject() {
+      try {
+        const res = await fetch('/api/current');
+        currentProject = await res.json();
+        updateProjectName();
+
+        // Also load the projects list for dropdown
+        const projectsRes = await fetch('/api/projects');
+        const data = await projectsRes.json();
+        projects = data.projects;
+        renderProjectDropdown();
+      } catch (err) {}
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const config = await res.json();
+        if (config.projectName) {
+          document.getElementById('project-name').textContent = config.projectName;
+        }
+      } catch (err) {}
+    }
+
+    async function loadFiles() {
+      try {
+        const res = await fetch('/api/files');
+        files = await res.json();
+        renderFileList();
+        if (!currentFile && files.length > 0) {
+          loadFile(files[0].path);
+        }
+      } catch (err) {}
+    }
+
+    // Track which folders are expanded
+    let expandedFolders = new Set(['root']);
+
+    function toggleFolder(folder) {
+      if (expandedFolders.has(folder)) {
+        expandedFolders.delete(folder);
+      } else {
+        expandedFolders.add(folder);
+      }
+      renderFileList();
+    }
+
+    function renderFileList() {
+      const nav = document.getElementById('file-list');
+
+      // Group files by directory
+      const groups = {};
+      files.forEach(file => {
+        const parts = file.path.split('/');
+        const folder = parts.length > 1 ? parts.slice(0, -1).join('/') : 'root';
+        if (!groups[folder]) groups[folder] = [];
+        groups[folder].push(file);
+      });
+
+      // Sort folders: root first, then alphabetically
+      const sortedFolders = Object.keys(groups).sort((a, b) => {
+        if (a === 'root') return -1;
+        if (b === 'root') return 1;
+        return a.localeCompare(b);
+      });
+
+      // If only one group or few files, show flat list with filter
+      if (sortedFolders.length === 1 || files.length < 15) {
+        nav.innerHTML = `
+          <p class="font-sans text-[11px] font-semibold uppercase tracking-wider text-muted mb-4">Contents</p>
+          <div class="mb-3">
+            <input type="text"
+                   id="file-search"
+                   placeholder="Filter..."
+                   onkeyup="filterFiles(this.value)"
+                   class="w-full px-3 py-2 text-sm font-sans bg-warm border border-subtle rounded-lg focus:outline-none focus:border-accent/50">
+          </div>
+          ${files.map(file => `
+            <a href="#"
+               onclick="event.preventDefault(); loadFile('${file.path}')"
+               data-filename="${file.path.toLowerCase()}"
+               class="file-link block py-2 text-[15px] transition-colors ${currentFile === file.path
+                 ? 'text-accent font-medium'
+                 : 'text-ink/70 hover:text-ink'}">
+              ${file.name.replace('.md', '')}
+            </a>
+          `).join('')}
+        `;
+        return;
+      }
+
+      // Render grouped list with collapsible folders
+      nav.innerHTML = `
+        <p class="font-sans text-[11px] font-semibold uppercase tracking-wider text-muted mb-4">Contents</p>
+        <div class="mb-3">
+          <input type="text"
+                 id="file-search"
+                 placeholder="Filter files..."
+                 onkeyup="filterFiles(this.value)"
+                 class="w-full px-3 py-2 text-sm font-sans bg-warm border border-subtle rounded-lg focus:outline-none focus:border-accent/50">
+        </div>
+        <div id="file-groups">
+          ${sortedFolders.map(folder => {
+            const folderFiles = groups[folder];
+            const isExpanded = expandedFolders.has(folder);
+            const folderName = folder === 'root' ? 'Root' : folder.split('/').pop();
+            const hasCurrentFile = folderFiles.some(f => f.path === currentFile);
+
+            // Auto-expand folder containing current file
+            if (hasCurrentFile && !isExpanded) {
+              expandedFolders.add(folder);
+            }
+
+            return `
+              <div class="mb-2">
+                <button onclick="toggleFolder('${folder}')"
+                        data-foldername="${folder.toLowerCase()}"
+                        class="folder-btn w-full flex items-center gap-2 py-1.5 text-left font-sans text-xs font-semibold uppercase tracking-wider ${hasCurrentFile ? 'text-accent' : 'text-muted'} hover:text-ink transition-colors">
+                  <svg class="w-3 h-3 transition-transform ${isExpanded || hasCurrentFile ? 'rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                  </svg>
+                  ${folderName}
+                  <span class="text-[10px] font-normal text-muted">${folderFiles.length}</span>
+                </button>
+                <div class="${isExpanded || hasCurrentFile ? '' : 'hidden'} pl-4 border-l border-subtle ml-1.5">
+                  ${folderFiles.map(file => `
+                    <a href="#"
+                       onclick="event.preventDefault(); loadFile('${file.path}')"
+                       data-filename="${file.path.toLowerCase()}"
+                       class="file-link block py-1.5 text-[14px] transition-colors ${currentFile === file.path
+                         ? 'text-accent font-medium'
+                         : 'text-ink/70 hover:text-ink'}">
+                      ${file.name.replace('.md', '')}
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function filterFiles(query) {
+      const q = query.toLowerCase().trim();
+
+      // Filter file links
+      document.querySelectorAll('.file-link').forEach(link => {
+        const filepath = link.dataset.filename;
+        if (!q || filepath.includes(q)) {
+          link.classList.remove('hidden');
+        } else {
+          link.classList.add('hidden');
+        }
+      });
+
+      // Show/hide folder groups based on whether they have visible files or folder name matches
+      document.querySelectorAll('#file-groups > div').forEach(folderDiv => {
+        const folderBtn = folderDiv.querySelector('.folder-btn');
+        const folderName = folderBtn?.dataset.foldername || '';
+        const folderContent = folderDiv.querySelector('div:last-child');
+        const allFiles = folderDiv.querySelectorAll('.file-link');
+        const visibleFiles = folderDiv.querySelectorAll('.file-link:not(.hidden)');
+
+        if (q) {
+          // When filtering, expand all folders
+          if (folderContent) folderContent.classList.remove('hidden');
+
+          // If folder name matches, show all files in it
+          if (folderName.includes(q)) {
+            folderDiv.classList.remove('hidden');
+            allFiles.forEach(f => f.classList.remove('hidden'));
+          } else if (visibleFiles.length === 0) {
+            // Hide folders with no matching files
+            folderDiv.classList.add('hidden');
+          } else {
+            folderDiv.classList.remove('hidden');
+          }
+        } else {
+          // When not filtering, show all folders and files
+          folderDiv.classList.remove('hidden');
+          allFiles.forEach(f => f.classList.remove('hidden'));
+        }
+      });
+    }
+
+    function renderRelatedDocs(related) {
+      const sections = [];
+
+      if (related.linksTo?.length) {
+        sections.push(`
+          <div class="mb-6">
+            <p class="font-sans text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">References</p>
+            ${related.linksTo.map(doc => `
+              <a href="#" onclick="event.preventDefault(); loadFile('${doc.path}')"
+                 class="block py-1.5 text-sm text-ink/80 hover:text-accent transition-colors">
+                ${doc.name} <span class="text-muted text-xs">→</span>
+              </a>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      if (related.linkedFrom?.length) {
+        sections.push(`
+          <div class="mb-6">
+            <p class="font-sans text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">Referenced By</p>
+            ${related.linkedFrom.map(doc => `
+              <a href="#" onclick="event.preventDefault(); loadFile('${doc.path}')"
+                 class="block py-1.5 text-sm text-ink/80 hover:text-accent transition-colors">
+                ${doc.name} <span class="text-muted text-xs">←</span>
+              </a>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      if (related.sameFolder?.length) {
+        sections.push(`
+          <div class="mb-6">
+            <p class="font-sans text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">In This Section</p>
+            ${related.sameFolder.map(doc => `
+              <a href="#" onclick="event.preventDefault(); loadFile('${doc.path}')"
+                 class="block py-1.5 text-sm text-ink/80 hover:text-accent transition-colors">
+                ${doc.name}
+              </a>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      if (sections.length === 0) return '';
+
+      return `
+        <aside class="related-docs mt-16 pt-8 border-t border-subtle">
+          <p class="font-sans text-xs font-semibold uppercase tracking-wider text-muted mb-6">Related Documents</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            ${sections.join('')}
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderMarkdown(html, related) {
+      const relatedHtml = related ? renderRelatedDocs(related) : '';
+      return `
+        <div class="article-content">
+          ${html}
+        </div>
+        ${relatedHtml}
+        <style>
+          .article-content {
+            font-family: 'Newsreader', Georgia, serif;
+            color: #1a1a1a;
+            line-height: 1.7;
+          }
+
+          .article-content h1 {
+            font-size: 3.5rem;
+            font-weight: 500;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            color: #1a1a1a;
+          }
+
+          .article-content h2 {
+            font-size: 1.75rem;
+            font-weight: 500;
+            margin-top: 4rem;
+            margin-bottom: 1.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e8e4de;
+            color: #1a1a1a;
+          }
+
+          .article-content h2:first-of-type {
+            margin-top: 3rem;
+          }
+
+          .article-content h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: #1a1a1a;
+          }
+
+          .article-content p {
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+            color: #2a2a2a;
+          }
+
+          .article-content h1 + p {
+            font-size: 1.375rem;
+            color: #4a4a4a;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #e8e4de;
+          }
+
+          .article-content ul, .article-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+          }
+
+          .article-content li {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: #2a2a2a;
+          }
+
+          .article-content li::marker {
+            color: #c54b2a;
+          }
+
+          .article-content strong {
+            font-weight: 600;
+            color: #1a1a1a;
+          }
+
+          .article-content em {
+            font-style: italic;
+          }
+
+          .article-content a {
+            color: #c54b2a;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+          }
+
+          .article-content a:hover {
+            text-decoration-thickness: 2px;
+          }
+
+          .article-content blockquote {
+            margin: 3rem 0;
+            padding: 0 0 0 2rem;
+            border-left: 3px solid #c54b2a;
+            font-size: 1.375rem;
+            font-style: italic;
+            color: #4a4a4a;
+          }
+
+          .article-content blockquote p {
+            font-size: inherit;
+            color: inherit;
+            margin-bottom: 0;
+          }
+
+          .article-content code {
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.875em;
+            background: #f0ede8;
+            padding: 0.15em 0.4em;
+            border-radius: 3px;
+          }
+
+          .article-content pre {
+            background: #1a1a1a;
+            color: #f0ede8;
+            padding: 1.5rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 2rem 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+          }
+
+          .article-content pre code {
+            background: none;
+            padding: 0;
+            font-size: inherit;
+            color: inherit;
+          }
+
+          .article-content table {
+            width: 100%;
+            margin: 2rem 0;
+            border-collapse: collapse;
+            font-size: 1rem;
+          }
+
+          .article-content th {
+            text-align: left;
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid #1a1a1a;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          }
+
+          .article-content td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e8e4de;
+            vertical-align: top;
+          }
+
+          .article-content hr {
+            border: none;
+            margin: 4rem auto;
+            width: 100px;
+            height: 1px;
+            background: #d4d0c8;
+          }
+
+          .article-content input[type="checkbox"] {
+            margin-right: 0.5rem;
+            accent-color: #c54b2a;
+          }
+
+          .article-content img {
+            max-width: 100%;
+            margin: 2rem 0;
+            border-radius: 4px;
+          }
+        </style>
+      `;
+    }
+
+    // Open in Editor functionality
+    async function openInEditor() {
+      if (!currentFile) return;
+
+      try {
+        const res = await fetch("/api/open-editor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: currentFile })
+        });
+
+        const result = await res.json();
+        if (!result.success) {
+          console.error("Failed to open editor:", result.error);
+        }
+      } catch (err) {
+        console.error("Error opening editor:", err);
+      }
+    }
+
+    function updateEditorButton() {
+      const editorBtn = document.getElementById("open-editor-btn");
+      if (editorBtn) {
+        if (currentFile && currentView === "reader") {
+          editorBtn.classList.remove("hidden");
+          editorBtn.classList.add("flex");
+        } else {
+          editorBtn.classList.add("hidden");
+          editorBtn.classList.remove("flex");
+        }
+      }
+    }
+
+    async function loadFile(filepath) {
+      try {
+        const res = await fetch(`/api/content/${encodeURIComponent(filepath)}`);
+        const data = await res.json();
+
+        currentFile = filepath;
+        renderFileList();
+        contentArea.innerHTML = renderMarkdown(data.content, data.related);
+        window.scrollTo(0, 0);
+
+        // Process mermaid diagrams first (before Prism tries to highlight them)
+        await processMermaidDiagrams();
+
+        // Apply syntax highlighting to code blocks
+        if (window.Prism) {
+          Prism.highlightAll();
+        }
+
+        // Build in-doc TOC after content is rendered
+        buildDocToc();
+        updateEditorButton();
+      } catch (err) {
+        contentArea.innerHTML = `<p class="text-muted italic">Error loading file</p>`;
+        hideDocToc();
+      }
+    }
+
+    // In-document table of contents
+    const docToc = document.getElementById('doc-toc');
+    const docTocList = document.getElementById('doc-toc-list');
+    let tocHeadings = [];
+
+    function buildDocToc() {
+      const content = document.querySelector('.article-content');
+      if (!content) {
+        hideDocToc();
+        return;
+      }
+
+      const headings = content.querySelectorAll('h1, h2, h3');
+      tocHeadings = [];
+
+      if (headings.length < 2) {
+        hideDocToc();
+        return;
+      }
+
+      // Add IDs to headings and collect them
+      headings.forEach((heading, index) => {
+        const id = `heading-${index}`;
+        heading.id = id;
+        tocHeadings.push({
+          id,
+          text: heading.textContent,
+          level: parseInt(heading.tagName.charAt(1)),
+          element: heading
+        });
+      });
+
+      // Render TOC
+      docTocList.innerHTML = tocHeadings.map(h => {
+        const indent = h.level === 1 ? '' : h.level === 2 ? 'pl-0' : 'pl-3';
+        const size = h.level === 1 ? 'font-medium text-[13px]' : 'text-[12px]';
+        return `
+          <li>
+            <a href="#${h.id}"
+               data-toc-id="${h.id}"
+               onclick="event.preventDefault(); scrollToHeading('${h.id}')"
+               class="toc-link block py-1 ${indent} ${size} text-muted hover:text-ink transition-colors truncate"
+               title="${h.text}">
+              ${h.text}
+            </a>
+          </li>
+        `;
+      }).join('');
+
+      docToc.classList.remove('hidden');
+
+      // Initialize scroll spy
+      updateActiveTocItem();
+    }
+
+    function hideDocToc() {
+      docToc.classList.add('hidden');
+      tocHeadings = [];
+    }
+
+    function scrollToHeading(id) {
+      const element = document.getElementById(id);
+      if (element) {
+        const offset = 80; // Account for fixed header
+        const y = element.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    function updateActiveTocItem() {
+      if (tocHeadings.length === 0) return;
+
+      const scrollPos = window.scrollY + 100; // Offset for header
+      let activeId = tocHeadings[0].id;
+
+      for (const heading of tocHeadings) {
+        const element = heading.element;
+        if (element.offsetTop <= scrollPos) {
+          activeId = heading.id;
+        }
+      }
+
+      // Update active states
+      document.querySelectorAll('.toc-link').forEach(link => {
+        if (link.dataset.tocId === activeId) {
+          link.classList.remove('text-muted');
+          link.classList.add('text-accent', 'font-medium');
+        } else {
+          link.classList.add('text-muted');
+          link.classList.remove('text-accent', 'font-medium');
+        }
+      });
+    }
+
+    // Scroll spy - update active TOC item on scroll
+    let scrollTimeout;
+    window.addEventListener('scroll', () => {
+      if (scrollTimeout) clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(updateActiveTocItem, 10);
+    });
+
+    function connectWebSocket() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${protocol}//${window.location.host}`);
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'project-changed') {
+          // Server switched projects
+          currentProject = data.project;
+          currentFile = null;
+          updateProjectName();
+          loadFiles();
+          loadProjects();
+        } else if (data.type === 'change' && data.path === currentFile) {
+          loadFile(currentFile);
+        } else if (data.type === 'add' || data.type === 'remove') {
+          loadFiles();
+        }
+      };
+
+      ws.onclose = () => setTimeout(connectWebSocket, 1000);
+    }
+
+    // Keyboard shortcuts
+    let selectedFileIndex = -1;
+    let selectedProjectIndex = -1;
+
+    function getAllFiles() {
+      // Get all file links, including those in collapsed folders
+      return Array.from(document.querySelectorAll('.file-link'));
+    }
+
+    function getVisibleFiles() {
+      return Array.from(document.querySelectorAll('.file-link:not(.hidden)'));
+    }
+
+    function highlightFile(index, useAllFiles = false) {
+      const fileList = useAllFiles ? getAllFiles() : getVisibleFiles();
+      if (fileList.length === 0) return;
+
+      // Clamp index
+      selectedFileIndex = Math.max(0, Math.min(index, fileList.length - 1));
+
+      // Remove previous highlight from all files
+      getAllFiles().forEach(f => f.classList.remove('bg-warm', 'ring-1', 'ring-accent/30'));
+
+      // Add highlight to selected
+      const selected = fileList[selectedFileIndex];
+      if (selected) {
+        // Expand parent folder if collapsed
+        const parentFolder = selected.closest('#file-groups > div');
+        if (parentFolder) {
+          const folderContent = parentFolder.querySelector('div:last-child');
+          if (folderContent && folderContent.classList.contains('hidden')) {
+            folderContent.classList.remove('hidden');
+            // Update arrow rotation
+            const arrow = parentFolder.querySelector('svg');
+            if (arrow) arrow.classList.add('rotate-90');
+          }
+        }
+
+        selected.classList.add('bg-warm', 'ring-1', 'ring-accent/30');
+        selected.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    function openSelectedFile() {
+      const searchInput = document.getElementById('file-search');
+      const isFiltering = searchInput && searchInput.value.trim().length > 0;
+      const fileList = isFiltering ? getVisibleFiles() : getAllFiles();
+
+      if (selectedFileIndex >= 0 && selectedFileIndex < fileList.length) {
+        fileList[selectedFileIndex].click();
+      }
+    }
+
+    function isFilterActive() {
+      const searchInput = document.getElementById('file-search');
+      return searchInput && searchInput.value.trim().length > 0;
+    }
+
+    // Project navigation
+    function getProjectCards() {
+      return Array.from(document.querySelectorAll('.project-card'));
+    }
+
+    function highlightProject(index) {
+      const projectCards = getProjectCards();
+      if (projectCards.length === 0) return;
+
+      selectedProjectIndex = Math.max(0, Math.min(index, projectCards.length - 1));
+
+      // Remove previous highlight
+      projectCards.forEach(p => p.classList.remove('ring-2', 'ring-accent'));
+
+      // Add highlight to selected
+      const selected = projectCards[selectedProjectIndex];
+      if (selected) {
+        selected.classList.add('ring-2', 'ring-accent');
+        selected.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+
+    function openSelectedProject() {
+      const projectCards = getProjectCards();
+      if (selectedProjectIndex >= 0 && selectedProjectIndex < projectCards.length) {
+        projectCards[selectedProjectIndex].click();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const searchInput = document.getElementById('file-search');
+      const isTyping = document.activeElement === searchInput;
+      const isInInput = document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA';
+
+      // Always available shortcuts
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (searchInput) {
+          searchInput.value = '';
+          filterFiles('');
+          searchInput.blur();
+        }
+        selectedFileIndex = -1;
+        selectedProjectIndex = -1;
+        getAllFiles().forEach(f => f.classList.remove('bg-warm', 'ring-1', 'ring-accent/30'));
+        getProjectCards().forEach(p => p.classList.remove('ring-2', 'ring-accent'));
+        return;
+      }
+
+      // Focus search: / or Cmd+K
+      if ((e.key === '/' || (e.key === 'k' && e.metaKey)) && !isInInput) {
+        e.preventDefault();
+        if (searchInput) {
+          searchInput.focus();
+          searchInput.select();
+        }
+        return;
+      }
+
+      // Navigation shortcuts (only when not typing in input)
+      if (!isInInput) {
+        const onProjectsPage = currentView === 'projects';
+        const useAllFiles = !isFilterActive();
+
+        switch (e.key) {
+          case 'j':
+          case 'ArrowDown':
+            e.preventDefault();
+            if (onProjectsPage) {
+              highlightProject(selectedProjectIndex + 1);
+            } else {
+              highlightFile(selectedFileIndex + 1, useAllFiles);
+            }
+            break;
+
+          case 'k':
+          case 'ArrowUp':
+            e.preventDefault();
+            if (onProjectsPage) {
+              highlightProject(selectedProjectIndex - 1);
+            } else {
+              highlightFile(selectedFileIndex - 1, useAllFiles);
+            }
+            break;
+
+          case 'ArrowLeft':
+          case 'h':
+            if (onProjectsPage) {
+              e.preventDefault();
+              highlightProject(selectedProjectIndex - 1);
+            } else if (e.key === 'h') {
+              e.preventDefault();
+              showReaderView();
+            }
+            break;
+
+          case 'ArrowRight':
+          case 'l':
+            if (onProjectsPage) {
+              e.preventDefault();
+              highlightProject(selectedProjectIndex + 1);
+            }
+            break;
+
+          case 'Enter':
+            e.preventDefault();
+            if (onProjectsPage && selectedProjectIndex >= 0) {
+              openSelectedProject();
+            } else if (selectedFileIndex >= 0) {
+              openSelectedFile();
+            }
+            break;
+
+          case 'g':
+            // Wait for next key
+            break;
+
+          case 'p':
+            e.preventDefault();
+            showProjectsPage();
+            selectedProjectIndex = -1; // Reset selection
+            break;
+
+          case '?':
+            e.preventDefault();
+            showKeyboardHelp();
+            break;
+        }
+      }
+
+      // When in search input - navigate only visible (filtered) files
+      if (isTyping) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          highlightFile(selectedFileIndex + 1, false); // Use visible files only
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          highlightFile(selectedFileIndex - 1, false); // Use visible files only
+        } else if (e.key === 'Enter' && selectedFileIndex >= 0) {
+          e.preventDefault();
+          openSelectedFile();
+          searchInput.blur();
+        }
+      }
+    });
+
+    function showKeyboardHelp() {
+      const existing = document.getElementById('keyboard-help');
+      if (existing) {
+        existing.remove();
+        return;
+      }
+
+      const help = document.createElement('div');
+      help.id = 'keyboard-help';
+      help.className = 'fixed inset-0 bg-ink/50 flex items-center justify-center z-[100]';
+      help.onclick = () => help.remove();
+      help.innerHTML = `
+        <div class="bg-paper rounded-xl p-8 max-w-md shadow-2xl" onclick="event.stopPropagation()">
+          <h3 class="font-sans text-lg font-semibold mb-4">Keyboard Shortcuts</h3>
+          <div class="space-y-2 font-sans text-sm">
+            <div class="flex justify-between gap-4"><span class="text-muted">Focus search</span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">/</kbd></div>
+            <div class="flex justify-between gap-4"><span class="text-muted">Navigate</span><span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">j</kbd> <kbd class="bg-warm px-2 py-0.5 rounded text-xs">k</kbd> or <kbd class="bg-warm px-2 py-0.5 rounded text-xs">↑</kbd> <kbd class="bg-warm px-2 py-0.5 rounded text-xs">↓</kbd></span></div>
+            <div class="flex justify-between gap-4"><span class="text-muted">Open</span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">Enter</kbd></div>
+            <div class="flex justify-between gap-4"><span class="text-muted">Clear / Close</span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">Esc</kbd></div>
+            <div class="flex justify-between gap-4"><span class="text-muted">Projects page</span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">p</kbd></div>
+            <div class="flex justify-between gap-4"><span class="text-muted">Back to reader</span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">h</kbd></div>
+            <div class="flex justify-between gap-4"><span class="text-muted">This help</span><kbd class="bg-warm px-2 py-0.5 rounded text-xs">?</kbd></div>
+          </div>
+          <p class="text-xs text-muted mt-3 pt-3 border-t border-subtle">Navigation works on both files and projects</p>
+          <p class="text-xs text-muted mt-4">Press Esc or click outside to close</p>
+        </div>
+      `;
+      document.body.appendChild(help);
+    }
+
+    // Initialize Mermaid with custom theme
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#f5f0e8',
+        primaryTextColor: '#1a1a1a',
+        primaryBorderColor: '#c54b2a',
+        lineColor: '#6b6b6b',
+        secondaryColor: '#faf8f4',
+        tertiaryColor: '#e8e4de',
+        background: '#faf8f4',
+        mainBkg: '#f5f0e8',
+        secondBkg: '#faf8f4',
+        fontFamily: 'Inter, system-ui, sans-serif',
+        fontSize: '14px',
+        nodeBorder: '#c54b2a',
+        clusterBkg: '#f5f0e8',
+        clusterBorder: '#e8e4de',
+        edgeLabelBackground: '#faf8f4',
+        noteTextColor: '#1a1a1a',
+        noteBkgColor: '#f5f0e8',
+        noteBorderColor: '#e8e4de'
+      }
+    });
+
+    // Process mermaid diagrams in content
+    async function processMermaidDiagrams() {
+      const mermaidBlocks = document.querySelectorAll('pre > code.language-mermaid');
+
+      for (let i = 0; i < mermaidBlocks.length; i++) {
+        const codeBlock = mermaidBlocks[i];
+        const pre = codeBlock.parentElement;
+        const diagramCode = codeBlock.textContent;
+
+        // Create container for the diagram
+        const container = document.createElement('div');
+        container.className = 'mermaid-diagram my-8 p-6 bg-warm rounded-lg border border-subtle overflow-x-auto';
+
+        try {
+          const { svg } = await mermaid.render(`mermaid-${i}`, diagramCode);
+          container.innerHTML = svg;
+          pre.replaceWith(container);
+        } catch (err) {
+          // If mermaid fails, show the code with an error note
+          container.innerHTML = `
+            <p class="text-sm text-muted font-sans mb-2">Diagram error: ${err.message}</p>
+            <pre class="bg-ink text-paper p-4 rounded text-sm overflow-x-auto">${diagramCode}</pre>
+          `;
+          pre.replaceWith(container);
+        }
+      }
+    }
+
+    // Initialize
+    loadCurrentProject();
+    loadConfig();
+    loadFiles();
+    connectWebSocket();
+  </script>
+</body>
+</html>
