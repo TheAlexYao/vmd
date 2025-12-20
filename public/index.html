@@ -152,6 +152,28 @@
       </div>
 
       <div class="flex items-center gap-4">
+        <!-- Theme switcher -->
+        <div class="relative">
+          <button id="theme-dropdown-btn" onclick="toggleThemeDropdown()" class="flex items-center gap-1.5 text-xs text-muted font-sans hover:text-ink transition-colors" title="Change theme">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+            </svg>
+            <span id="current-theme-name">default</span>
+            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <div id="theme-dropdown" class="dropdown-menu absolute top-full right-0 mt-2 w-40 bg-white rounded-lg shadow-xl border border-subtle overflow-hidden">
+            <div class="p-2 border-b border-subtle">
+              <p class="font-sans text-[10px] font-semibold uppercase tracking-wider text-muted">Theme</p>
+            </div>
+            <div id="theme-dropdown-list" class="max-h-48 overflow-y-auto">
+              <!-- Themes render here -->
+            </div>
+          </div>
+        </div>
+
         <button id="open-editor-btn" onclick="openInEditor()" class="hidden items-center gap-1.5 text-xs text-muted font-sans hover:text-ink transition-colors" title="Open in editor">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -267,7 +289,108 @@
       if (!e.target.closest('#project-dropdown-btn') && !e.target.closest('#project-dropdown')) {
         closeProjectDropdown();
       }
+      if (!e.target.closest('#theme-dropdown-btn') && !e.target.closest('#theme-dropdown')) {
+        closeThemeDropdown();
+      }
     });
+
+    // Theme management
+    let availableThemes = [];
+    let currentTheme = 'default';
+    const themeDropdown = document.getElementById('theme-dropdown');
+
+    function toggleThemeDropdown() {
+      themeDropdown.classList.toggle('open');
+      if (themeDropdown.classList.contains('open')) {
+        loadThemes();
+      }
+    }
+
+    function closeThemeDropdown() {
+      themeDropdown.classList.remove('open');
+    }
+
+    async function loadThemes() {
+      try {
+        const res = await fetch('/api/themes');
+        availableThemes = await res.json();
+        renderThemeDropdown();
+      } catch (err) {
+        console.error('Failed to load themes:', err);
+      }
+    }
+
+    function renderThemeDropdown() {
+      const list = document.getElementById('theme-dropdown-list');
+      list.innerHTML = availableThemes.map(theme => {
+        const isActive = theme.name === currentTheme;
+        return `
+          <button onclick="switchTheme('${theme.name}')"
+                  class="w-full text-left px-3 py-2 text-sm font-sans hover:bg-warm transition-colors flex items-center justify-between ${isActive ? 'bg-warm' : ''}">
+            <span class="capitalize">${theme.name}</span>
+            ${isActive ? '<span class="w-1.5 h-1.5 bg-accent rounded-full"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function switchTheme(themeName) {
+      try {
+        // Load and apply theme CSS
+        const res = await fetch(`/api/theme/${themeName}`);
+        if (!res.ok) throw new Error('Theme not found');
+
+        const css = await res.text();
+        applyThemeCSS(css);
+        currentTheme = themeName;
+
+        // Update UI
+        document.getElementById('current-theme-name').textContent = themeName;
+        renderThemeDropdown();
+        closeThemeDropdown();
+
+        // Save preference
+        await fetch('/api/theme', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: themeName })
+        });
+      } catch (err) {
+        console.error('Failed to switch theme:', err);
+      }
+    }
+
+    function applyThemeCSS(css) {
+      // Remove existing theme style
+      const existing = document.getElementById('vmd-theme-style');
+      if (existing) existing.remove();
+
+      // Add new theme style
+      const style = document.createElement('style');
+      style.id = 'vmd-theme-style';
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+
+    async function loadCurrentTheme() {
+      try {
+        const res = await fetch('/api/config');
+        const config = await res.json();
+        if (config.theme) {
+          currentTheme = config.theme;
+          document.getElementById('current-theme-name').textContent = currentTheme;
+
+          // Apply the theme
+          const themeRes = await fetch(`/api/theme/${currentTheme}`);
+          if (themeRes.ok) {
+            const css = await themeRes.text();
+            applyThemeCSS(css);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load current theme:', err);
+      }
+    }
 
     // Load projects list
     async function loadProjects() {
@@ -1287,6 +1410,7 @@
 
     // Initialize
     loadCurrentProject();
+    loadCurrentTheme();
     loadConfig();
     loadFiles();
     connectWebSocket();

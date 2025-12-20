@@ -324,6 +324,47 @@ app.get('/api/config', (req, res) => {
   }
 });
 
+// API: List available themes
+app.get('/api/themes', (req, res) => {
+  const themes = [];
+
+  // Built-in themes
+  const builtinDir = join(__dirname, '../public/themes');
+  try {
+    const files = readdirSync(builtinDir);
+    for (const file of files) {
+      if (file.endsWith('.css')) {
+        themes.push({
+          name: file.replace('.css', ''),
+          type: 'builtin'
+        });
+      }
+    }
+  } catch (err) {}
+
+  // Project-specific themes
+  const projectThemeDir = join(currentProject.path, '.vmd', 'themes');
+  if (existsSync(projectThemeDir)) {
+    try {
+      const files = readdirSync(projectThemeDir);
+      for (const file of files) {
+        if (file.endsWith('.css')) {
+          const name = file.replace('.css', '');
+          // Don't duplicate if same name as builtin
+          if (!themes.find(t => t.name === name)) {
+            themes.push({
+              name,
+              type: 'project'
+            });
+          }
+        }
+      }
+    } catch (err) {}
+  }
+
+  res.json(themes);
+});
+
 // API: Get theme CSS
 app.get('/api/theme/:name', (req, res) => {
   // First check project-specific theme
@@ -338,6 +379,39 @@ app.get('/api/theme/:name', (req, res) => {
   } else {
     res.status(404).send('Theme not found');
   }
+});
+
+// API: Save theme preference
+app.post('/api/theme', (req, res) => {
+  const { theme } = req.body;
+
+  if (!theme) {
+    return res.status(400).json({ error: 'No theme specified' });
+  }
+
+  const configDir = join(currentProject.path, '.vmd');
+  const configPath = join(configDir, 'config.json');
+
+  // Ensure .vmd directory exists
+  if (!existsSync(configDir)) {
+    mkdirSync(configDir, { recursive: true });
+  }
+
+  // Load existing config or create new
+  let config = {};
+  if (existsSync(configPath)) {
+    try {
+      config = JSON.parse(readFileSync(configPath, 'utf-8'));
+    } catch (err) {}
+  }
+
+  // Update theme
+  config.theme = theme;
+
+  // Save config
+  writeFileSync(configPath, JSON.stringify(config, null, 2));
+
+  res.json({ success: true, theme });
 });
 
 // API: Open file in editor
