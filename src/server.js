@@ -198,10 +198,63 @@ app.get('/api/current', (req, res) => {
   res.json(currentProject);
 });
 
-// API: Get all markdown files in current project
+// API: Get all markdown files in current project (with optional tag filter)
 app.get('/api/files', (req, res) => {
-  const files = getMarkdownFiles(currentProject.path);
+  const tagFilter = req.query.tag;
+  let files = getMarkdownFiles(currentProject.path);
+
+  // Add frontmatter to each file
+  files = files.map(file => {
+    try {
+      const content = readFileSync(join(currentProject.path, file.path), 'utf-8');
+      const { frontmatter } = parseFrontmatter(content);
+      return { ...file, frontmatter };
+    } catch (err) {
+      return file;
+    }
+  });
+
+  // Filter by tag if specified
+  if (tagFilter) {
+    files = files.filter(file => {
+      const tags = file.frontmatter?.tags;
+      if (!tags) return false;
+      if (Array.isArray(tags)) return tags.includes(tagFilter);
+      return tags === tagFilter;
+    });
+  }
+
   res.json(files);
+});
+
+// API: Get all unique tags across all files
+app.get('/api/tags', (req, res) => {
+  const files = getMarkdownFiles(currentProject.path);
+  const tagCounts = {};
+
+  for (const file of files) {
+    try {
+      const content = readFileSync(join(currentProject.path, file.path), 'utf-8');
+      const { frontmatter } = parseFrontmatter(content);
+      const tags = frontmatter?.tags;
+
+      if (tags) {
+        const tagList = Array.isArray(tags) ? tags : [tags];
+        for (const tag of tagList) {
+          tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+        }
+      }
+    } catch (err) {
+      // Skip files we can't read
+    }
+  }
+
+  // Return sorted by count
+  const sortedTags = Object.entries(tagCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([tag, count]) => ({ tag, count }));
+
+  res.json(sortedTags);
 });
 
 // Helper: Parse YAML frontmatter from markdown
