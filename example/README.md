@@ -1,3 +1,10 @@
+---
+title: Welcome to VMD
+author: Alex Yao
+date: 2025-12-20
+tags: [documentation, markdown, tutorial]
+---
+
 # Welcome to VMD
 
 This is an example project demonstrating **Visual Markdown** features.

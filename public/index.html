@@ -770,10 +770,57 @@
       `;
     }
 
-    function renderMarkdown(html, related) {
+    function renderMarkdown(html, related, frontmatter, readingTime, wordCount) {
       const relatedHtml = related ? renderRelatedDocs(related) : '';
+
+      // Build frontmatter metadata display
+      let metaHtml = '';
+      if (frontmatter || readingTime) {
+        const parts = [];
+
+        if (frontmatter?.date) {
+          const date = new Date(frontmatter.date);
+          const formatted = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          parts.push(`<span>${formatted}</span>`);
+        }
+
+        if (frontmatter?.author) {
+          parts.push(`<span>${frontmatter.author}</span>`);
+        }
+
+        if (readingTime) {
+          parts.push(`<span>${readingTime} min read</span>`);
+        }
+
+        if (wordCount) {
+          parts.push(`<span>${wordCount.toLocaleString()} words</span>`);
+        }
+
+        // Tags
+        let tagsHtml = '';
+        if (frontmatter?.tags && Array.isArray(frontmatter.tags)) {
+          tagsHtml = `
+            <div class="flex flex-wrap gap-2 mt-4">
+              ${frontmatter.tags.map(tag => `
+                <span class="px-2 py-1 text-xs font-sans bg-warm text-muted rounded-full border border-subtle">${tag}</span>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        metaHtml = `
+          <div class="article-meta mb-8 pb-6 border-b border-subtle">
+            <div class="flex items-center gap-3 text-sm text-muted font-sans">
+              ${parts.join('<span class="opacity-40">•</span>')}
+            </div>
+            ${tagsHtml}
+          </div>
+        `;
+      }
+
       return `
         <div class="article-content">
+          ${metaHtml}
           ${html}
         </div>
         ${relatedHtml}
@@ -991,7 +1038,13 @@
 
         currentFile = filepath;
         renderFileList();
-        contentArea.innerHTML = renderMarkdown(data.content, data.related);
+        contentArea.innerHTML = renderMarkdown(
+          data.content,
+          data.related,
+          data.frontmatter,
+          data.readingTime,
+          data.wordCount
+        );
         window.scrollTo(0, 0);
 
         // Process mermaid diagrams first (before Prism tries to highlight them)

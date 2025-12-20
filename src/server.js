@@ -204,6 +204,42 @@ app.get('/api/files', (req, res) => {
   res.json(files);
 });
 
+// Helper: Parse YAML frontmatter from markdown
+function parseFrontmatter(content) {
+  const frontmatterRegex = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
+  const match = content.match(frontmatterRegex);
+
+  if (!match) {
+    return { frontmatter: null, body: content };
+  }
+
+  const yamlStr = match[1];
+  const body = match[2];
+
+  // Simple YAML parser for common frontmatter fields
+  const frontmatter = {};
+  const lines = yamlStr.split('\n');
+
+  for (const line of lines) {
+    const colonIndex = line.indexOf(':');
+    if (colonIndex === -1) continue;
+
+    const key = line.slice(0, colonIndex).trim();
+    let value = line.slice(colonIndex + 1).trim();
+
+    // Parse arrays: [tag1, tag2] or - tag1
+    if (value.startsWith('[') && value.endsWith(']')) {
+      value = value.slice(1, -1).split(',').map(v => v.trim().replace(/['"]/g, ''));
+    } else if (value.startsWith('"') || value.startsWith("'")) {
+      value = value.slice(1, -1);
+    }
+
+    frontmatter[key] = value;
+  }
+
+  return { frontmatter, body };
+}
+
 // API: Get rendered markdown content with related docs
 app.get('/api/content/:filepath(*)', (req, res) => {
   const filepath = join(currentProject.path, req.params.filepath);
@@ -214,13 +250,18 @@ app.get('/api/content/:filepath(*)', (req, res) => {
 
   try {
     const content = readFileSync(filepath, 'utf-8');
-    const html = marked.parse(content);
+    const { frontmatter, body } = parseFrontmatter(content);
+    const html = marked.parse(body);
     const stats = statSync(filepath);
+
+    // Calculate reading time (avg 200 words per minute)
+    const wordCount = body.split(/\s+/).filter(w => w.length > 0).length;
+    const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
     // Find related docs
     const allFiles = getMarkdownFiles(currentProject.path);
     const currentDir = dirname(req.params.filepath);
-    const related = findRelatedDocs(req.params.filepath, content, allFiles);
+    const related = findRelatedDocs(req.params.filepath, body, allFiles);
 
     res.json({
       path: req.params.filepath,
@@ -229,6 +270,9 @@ app.get('/api/content/:filepath(*)', (req, res) => {
       raw: content,
       modified: stats.mtime,
       related: related,
+      frontmatter: frontmatter,
+      wordCount: wordCount,
+      readingTime: readingTime,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
