@@ -1,0 +1,17 @@
+/*
+ * VMD Theme - Neon
+ * Cyberpunk dark with electric cyan accents
+ */
+
+:root {
+  --color-paper: #0a0a0f;
+  --color-ink: #e0f0ff;
+  --color-muted: #6080a0;
+  --color-accent: #00d4ff;
+  --color-subtle: #151520;
+  --color-warm: #101018;
+  --color-code-bg: #050508;
+  --color-code-text: #00d4ff;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}

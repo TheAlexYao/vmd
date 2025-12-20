@@ -1,0 +1,17 @@
+/*
+ * VMD Theme - Midnight
+ * Deep purple-black with violet accents
+ */
+
+:root {
+  --color-paper: #0f0a1a;
+  --color-ink: #e8e0f0;
+  --color-muted: #8878a8;
+  --color-accent: #a855f7;
+  --color-subtle: #1e1530;
+  --color-warm: #160f24;
+  --color-code-bg: #0a0612;
+  --color-code-text: #e8e0f0;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}

@@ -1,0 +1,17 @@
+/*
+ * VMD Theme - Rose
+ * Soft pink and cream, elegant light theme
+ */
+
+:root {
+  --color-paper: #fdf8f8;
+  --color-ink: #2d1f2d;
+  --color-muted: #8a7080;
+  --color-accent: #e11d48;
+  --color-subtle: #f0e4e8;
+  --color-warm: #f8f0f4;
+  --color-code-bg: #2d1f2d;
+  --color-code-text: #f8f0f4;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}

@@ -1,0 +1,17 @@
+/*
+ * VMD Theme - Nord
+ * Arctic, north-inspired color palette
+ */
+
+:root {
+  --color-paper: #2e3440;
+  --color-ink: #eceff4;
+  --color-muted: #8892a8;
+  --color-accent: #88c0d0;
+  --color-subtle: #3b4252;
+  --color-warm: #363d4a;
+  --color-code-bg: #242933;
+  --color-code-text: #d8dee9;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}

@@ -1,0 +1,17 @@
+/*
+ * VMD Theme - Coffee
+ * Warm browns and creams, cozy reading
+ */
+
+:root {
+  --color-paper: #f9f5f0;
+  --color-ink: #3d2e24;
+  --color-muted: #8b7355;
+  --color-accent: #8b4513;
+  --color-subtle: #e8dfd4;
+  --color-warm: #f0e8df;
+  --color-code-bg: #2d241c;
+  --color-code-text: #f0e8df;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}

@@ -1,0 +1,17 @@
+/*
+ * VMD Theme - Forest
+ * Deep greens with golden highlights
+ */
+
+:root {
+  --color-paper: #0d1a14;
+  --color-ink: #d4e8dc;
+  --color-muted: #7a9a88;
+  --color-accent: #4ade80;
+  --color-subtle: #1a2f24;
+  --color-warm: #142820;
+  --color-code-bg: #081410;
+  --color-code-text: #d4e8dc;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
